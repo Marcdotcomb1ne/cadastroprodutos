@@ -1,2 +1,2 @@
 # cadastroprodutos
-sla
+Link do banco de dados: https://supabase.com/dashboard/project/lfbtzoajmktappmeyqet
