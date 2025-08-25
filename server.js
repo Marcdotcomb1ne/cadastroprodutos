@@ -24,6 +24,10 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'client', 'index.html'));
 });
 
+app.get('/deletar', (req, res) => {
+    res.sendFile(path.join(__dirname, 'client', 'index2.html'));
+});
+
 app.post('/cadastro', async (req, res)=> {
         console.log("Dados recebidos:", req.body);
         const { nomeProd, precoCompra, quant, dataCompra } = req.body;
@@ -39,6 +43,22 @@ app.post('/cadastro', async (req, res)=> {
                 console.error('Erro ao cadastrar produto:', error);
                 res.status(500).json({ error: 'Erro interno do servidor.' });
         }
+});
+
+app.post('/delete', async (req, res)=>{
+    const { nomeProd } = req.body;
+    try {
+        const deleteProduto = await pool.query(
+                'DELETE FROM produto WHERE "nomeProd" = $1',
+                [nomeProd]
+        )
+
+        res.status(201).json({ message: 'Produto excluído com sucesso!' });
+        
+    }   catch (error) {
+                console.error('Erro ao excluir produto:', error);
+                res.status(500).json({ error: 'Erro interno do servidor.' });
+    }
 });
 
 app.listen(PORT, ()=>{

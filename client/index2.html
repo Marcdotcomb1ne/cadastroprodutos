@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1c1c1c;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Garante que o padding não aumente a largura total */
+            font-size: 1rem;
+        }
+
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        /* Estilo do botão de cadastro */
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Área para exibir mensagens de sucesso ou erro */
+        #message {
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Deletar Produto</h1>
+        <form id="deleteForm">
+            <div class="form-group">
+                <label for="nomeProd">Nome do Produto</label>
+                <input type="text" id="nomeProd" name="nomeProd" required>
+            </div>
+            <button type="submit">Deletar</button>
+        </form>
+        <!-- Div para mostrar mensagens de sucesso ou erro -->
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('deleteForm');
+        const messageDiv = document.getElementById('message');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const nomeProd = document.getElementById('nomeProd').value;
+
+            messageDiv.textContent = '';
+            messageDiv.className = '';
+
+            try {
+                const response = await fetch('http://localhost:3002/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nomeProd: nomeProd} )
+                });
+
+                const result = await response.json();
+
+                if (response.status === 201) {
+                    messageDiv.textContent = result.message; //vai pegar a mensagem que a API fornece quando dá certo (201)
+                    messageDiv.classList.add('success'); //pra ficar verde
+                    form.reset();
+                } else {
+                    messageDiv.textContent = result.error || 'Ocorreu um erro ao excluir.'; // vai pegar a mensagem de erro que ta na API tbm (500 no caso)
+                    messageDiv.classList.add('error'); // pra ficar vermeio
+                }
+
+            } catch (error) {
+                console.error('Erro na requisição:', error); //caso de erro na conexão com a API (tipo, o servidor ta desligado)
+                messageDiv.textContent = 'Não foi possível conectar ao servidor. Tente novamente.';
+                messageDiv.classList.add('error'); //pra ficar vermelho
+            }
+        });
+    </script>
+</body>
+</html>
